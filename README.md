@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Trans Fast.Inc — Sistema ERP de Transporte" width="100%"/>
+<img width="1600" height="533" alt="WhatsApp Image 2026-11-30 at 09 44 38" src="https://github.com/user-attachments/assets/4996baed-7808-4ae8-a12a-fa9ba8dc1bf0" />
 
 <br/>
 
