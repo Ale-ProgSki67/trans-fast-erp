@@ -220,3 +220,13 @@ Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían 
 <sub>🚌 <b>Trans Fast.Inc</b> — Sistema ERP de Transporte · Proyecto Final</sub>
 
 </div>
+
+## 2. Modelado de Procesos (BPMN) y Modelo de Datos (3FN)
+
+### 2.1. Diagrama de Procesos BPMN 2.0
+<img width="1600" height="1193" alt="Diagrama BPMN Trans Fast.Inc" src="https://github.com/user-attachments/assets/877c0ef6-f307-4ca3-8292-58d28e9cd09d" />
+
+### 2.2. Modelo de Datos Relacional Normalizado (3FN)
+<img width="1600" height="1367" alt="Modelo de Datos 3FN Trans Fast.Inc" src="https://github.com/user-attachments/assets/81efcb63-1c3e-4800-9f4b-22d2779f653b" />
+
+
