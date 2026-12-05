@@ -34,6 +34,12 @@
 | 1.3 | [🔗 Trazabilidad de un dato: TPS → MIS → DSS](#-13-trazabilidad-de-un-dato-tps--mis--dss) |
 | 1.4 | [📊 Efectos demostrados en el prototipo y medición de impacto real](#-14-efectos-demostrados-en-el-prototipo-y-medición-de-impacto-real) |
 | — | [👨‍💻 Equipo de desarrollo](#-equipo-de-desarrollo) |
+| 2 | [🧬 Modelado de procesos (BPMN) y modelo de datos (3FN)](#2-modelado-de-procesos-bpmn-y-modelo-de-datos-3fn) |
+| 3 | [🛠️ Manual de instalación y uso](#-3-manual-de-instalación-y-uso) |
+| 4 | [🧪 Pruebas: caso válido y excepción](#-4-pruebas-caso-válido-y-excepción) |
+| 5 | [📊 Indicadores gerenciales (MIS) y simulador (DSS)](#-5-indicadores-gerenciales-mis-y-simulador-dss) |
+| 6 | [🗂️ Estructura del proyecto y persistencia](#-6-estructura-del-proyecto-y-persistencia) |
+| 7 | [👥 Gestión del equipo](#-7-gestión-del-equipo) |
 
 ---
 
@@ -229,4 +235,125 @@ Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían 
 ### 2.2. Modelo de Datos Relacional Normalizado (3FN)
 <img width="1600" height="1367" alt="Modelo de Datos 3FN Trans Fast.Inc" src="https://github.com/user-attachments/assets/81efcb63-1c3e-4800-9f4b-22d2779f653b" />
 
+---
 
+## 🛠️ 3. Manual de instalación y uso
+
+### 3.1. Requisitos
+- Python 3.12 o superior
+- Git
+- Navegador web (Chrome o Edge)
+
+### 3.2. Instalación y ejecución
+
+```bash
+git clone https://github.com/Ale-ProgSki67/trans-fast-erp.git
+cd trans-fast-erp
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py cargar_datos_prueba
+python manage.py runserver
+```
+
+- En Linux/macOS, la activación es `source .venv/bin/activate`.
+- Si PowerShell bloquea la activación, usar el terminal **Command Prompt (cmd)**.
+- El archivo `db.sqlite3` no se versiona: se crea con `migrate` y se llena con `cargar_datos_prueba`.
+
+### 3.3. Direcciones del sistema
+
+| Módulo | URL | Función |
+|---|---|---|
+| Taller y Mantenimiento (TPS) | `/mantenimiento/` | Abre y cierra órdenes de trabajo; bloquea y libera unidades |
+| Operaciones y Despacho (TPS) | `/operaciones/` | Registra despachos, rutas y conductores con licencia; valida y rechaza |
+| Panel Gerencial (MIS) | `/gerencial/` | Dos indicadores con fórmula, período y pregunta de gestión |
+| Simulador DSS | `/gerencial/simulador/` | Compara dos alternativas para la hora pico y permite variar supuestos |
+| Administrador de Django | `/admin/` | Requiere `python manage.py createsuperuser` |
+
+### 3.4. Datos de prueba (`python manage.py cargar_datos_prueba`)
+
+El comando es idempotente: se puede ejecutar varias veces sin duplicar datos.
+
+| Tipo | Datos cargados |
+|---|---|
+| Unidades | Disco 101, 102 y 103 **OPERATIVAS**; Disco 104 **EN_TALLER**, bloqueada por la orden ORD-001 |
+| Conductores | Juan Pérez y Carlos Andrade (**válidos**); María López (**licencia vencida**); Pedro Guamán (**INACTIVO**) |
+| Rutas | R-01 (350 pas/h, cada 8 min), R-02 (180 pas/h, cada 12 min), R-03 (120 pas/h, cada 15 min) |
+
+### 3.5. Reglas de negocio integradas
+
+1. **Mantenimiento → Operaciones:** al abrir una orden, la unidad pasa a `EN_TALLER` y guarda `orden_bloqueo_id`; al cerrarla vuelve a `OPERATIVA`.
+2. **RRHH → Operaciones:** el conductor debe estar `ACTIVO` y tener una licencia con vencimiento posterior o igual a la fecha del despacho.
+3. **Excepción:** si falla cualquier regla, el despacho se registra como `RECHAZADO` y se muestra una alerta con el motivo y el ID de la orden de taller.
+
+---
+
+## 🧪 4. Pruebas: caso válido y excepción
+
+Partir de una base recién cargada (para reiniciar: borrar `db.sqlite3`, ejecutar `python manage.py migrate` y luego `python manage.py cargar_datos_prueba`). Ejecutar en este orden, en `/operaciones/` salvo que se indique otra dirección.
+
+| N.º | Prueba | Datos | Resultado esperado |
+|---|---|---|---|
+| CP-01 | **Caso válido** | R-01, Disco 101, Pérez Juan | Alerta verde: despacho **PROGRAMADO**. Al presionar **Confirmar salida** pasa a **COMPLETADO** |
+| CP-02 | **Excepción: unidad en taller** | R-01, Disco 104, Andrade Carlos | Alerta roja: **RECHAZADO** por la orden de mantenimiento **ORD-001** |
+| CP-03 | **Excepción: licencia vencida** | R-02, Disco 102, López María | Alerta roja: licencia **VENCIDA** |
+| CP-04 | **Excepción: conductor inactivo** | R-03, Disco 103, Guamán Pedro | Alerta roja: el conductor figura como **INACTIVO** |
+| CP-05 | **Panel MIS** (`/gerencial/`) | Después de CP-01 a CP-04 | Disponibilidad de flota **75,0 %** (3 de 4 unidades); cumplimiento de despachos **25,0 %** (1 completado de 4) |
+| CP-06 | **Simulador DSS** (`/gerencial/simulador/`) | R-01 con datos reales | Capacidad actual 315 pas/h, déficit 35; ambas alternativas cubren la demanda y se recomienda la **B** |
+| CP-06b | **Variar un supuesto** | Buses en reserva = 0 | La recomendación cambia a la **Alternativa A** |
+| CP-06c | **Variar la demanda** | Demanda pico = 500 | Ninguna alternativa cubre toda la demanda; la mejor es la **B** (88,2 %) |
+| CP-07 | **Ciclo con Mantenimiento** (`/mantenimiento/`) | Abrir orden para el Disco 101 | Alerta roja de bloqueo. Un despacho con el Disco 101 se rechaza por **ORD-002**. Al presionar **Cerrar y Liberar** (alerta verde), el despacho vuelve a aceptarse |
+| CP-08 | **Validación de formularios** | Descripción de falla solo con espacios | Alerta roja y no se crea ninguna orden |
+
+---
+
+## 📊 5. Indicadores gerenciales (MIS) y simulador (DSS)
+
+### 5.1. Indicadores del Panel Gerencial
+
+| Indicador | Fórmula | Período | Pregunta de gestión |
+|---|---|---|---|
+| **Tasa de Disponibilidad de Flota** | Unidades OPERATIVAS ÷ Total de unidades × 100 | Corte actual | ¿Tenemos buses aptos para cubrir la operación y la hora pico? |
+| **Cumplimiento de Despachos Programados** | Despachos COMPLETADOS ÷ Total de despachos del período × 100 | Rango de fechas elegible (por defecto, 30 días) | ¿Cumplimos los horarios o las excepciones nos están frenando? |
+
+Semáforo: verde ≥ 90 %, amarillo 70–89 %, rojo < 70 %.
+
+### 5.2. Simulador de apoyo a decisiones
+
+Compara dos alternativas para cubrir la demanda de la hora pico de una ruta, con datos reales (demanda y frecuencia de cada ruta, unidades operativas y capacidad promedio de los buses):
+
+- **Alternativa A:** reasignar buses de rutas de baja demanda (usa el excedente real de las otras rutas).
+- **Alternativa B:** ajustar los intervalos de frecuencia usando buses en reserva.
+
+**Supuestos variables:** demanda pico, buses en reserva e intervalo mínimo seguro. **Supuesto fijo:** cada bus adicional aporta una salida en la hora pico.
+
+**Regla de decisión:** se elige la alternativa que cubre toda la demanda; si ambas cubren, se prefiere la B porque no quita servicio a otras rutas; si ninguna cubre, se elige la de mayor cobertura.
+
+---
+
+## 🗂️ 6. Estructura del proyecto y persistencia
+
+```text
+trans-fast-erp/
+├── core/            # catálogos compartidos (unidades, conductores, licencias), Panel MIS y Simulador DSS
+│   ├── management/commands/cargar_datos_prueba.py
+│   ├── views.py     # Panel Gerencial (MIS)
+│   └── views_dss.py # Simulador DSS
+├── mantenimiento/   # órdenes de trabajo y bloqueo de unidades (TPS)
+├── operaciones/     # rutas, paradas y despachos con validación (TPS)
+├── templates/       # base.html y plantillas por módulo
+├── transfast_erp/   # configuración del proyecto
+├── requirements.txt
+└── manage.py
+```
+
+**Persistencia:** base de datos relacional nativa de Django (**SQLite**), con las 14 tablas en 3FN del apartado 2.2 y migraciones versionadas.
+
+---
+
+## 👥 7. Gestión del equipo
+
+- Tablero Kanban **Gestión ERP - Trans Fast.Inc** en GitHub Projects, con un Issue por tarea.
+- Una rama `feature/*` por Issue, integrada a `main` mediante Pull Requests con `Closes #N`.
+- Roles: Administrador, Desarrollador y Asegurador de Calidad (QA).
