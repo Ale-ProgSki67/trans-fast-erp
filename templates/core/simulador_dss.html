@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">Simulador de Apoyo a Decisiones (DSS)</h2>
+  <p class="text-muted mb-0">Compara dos alternativas para cubrir la hora pico con datos reales, y varía los supuestos para ver cómo cambia la recomendación.</p>
+</div>
+
+{% if not rutas %}
+  <div class="alert alert-warning">No hay rutas registradas. Cree una en Operaciones y Despacho o ejecute <code>python manage.py cargar_datos_prueba</code>.</div>
+{% else %}
+
+<form method="get" class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Supuestos de la simulación</div>
+  <div class="card-body row g-3 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label mb-1">Ruta a analizar</label>
+      <select name="ruta" class="form-select">
+        {% for r in rutas %}
+          <option value="{{ r.id_ruta }}" {% if r.id_ruta == ruta.id_ruta %}selected{% endif %}>{{ r.codigo_ruta }} - {{ r.nombre_ruta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label mb-1">Demanda pico (pasajeros/hora)</label>
+      <input type="number" min="0" name="demanda" value="{{ demanda_txt }}" placeholder="{{ demanda_real }} (dato real)" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label mb-1">Buses en reserva</label>
+      <input type="number" min="0" name="reserva" value="{{ reserva_txt }}" placeholder="{{ operativas }} (dato real)" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label mb-1">Intervalo mínimo (min)</label>
+      <input type="number" min="1" name="intervalo_min" value="{{ intervalo_min }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Simular</button>
+    </div>
+    <div class="col-12 small text-muted">Deje vacío un campo para usar el dato real de la base de datos. Supuesto fijo: cada bus adicional aporta 1 salida en la hora pico.</div>
+  </div>
+</form>
+
+<div class="alert alert-{{ recomendacion.nivel }} fw-semibold">
+  <strong>Recomendación:</strong> {{ recomendacion.texto }}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Situación actual (datos reales)</div>
+      <table class="table table-sm mb-0">
+        <tbody>
+          <tr><td>Ruta</td><td class="text-end">{{ ruta.codigo_ruta }}</td></tr>
+          <tr><td>Frecuencia actual</td><td class="text-end">cada {{ frecuencia }} min ({{ salidas_actuales|floatformat:1 }} salidas/h)</td></tr>
+          <tr><td>Capacidad promedio por bus</td><td class="text-end">{{ capacidad_bus }} pasajeros</td></tr>
+          <tr><td>Capacidad actual de la ruta</td><td class="text-end">{{ capacidad_actual }} pas/h</td></tr>
+          <tr><td>Demanda pico {% if demanda_modificada %}<span class="badge bg-warning text-dark">supuesto</span>{% else %}<span class="badge bg-secondary">dato real</span>{% endif %}</td><td class="text-end">{{ demanda }} pas/h</td></tr>
+          <tr class="fw-bold"><td>Déficit</td><td class="text-end">{{ deficit }} pas/h</td></tr>
+          <tr><td>Buses adicionales necesarios</td><td class="text-end">{{ buses_necesarios }}</td></tr>
+          <tr><td>Unidades OPERATIVAS</td><td class="text-end">{{ operativas }}</td></tr>
+          <tr><td>Buses en reserva {% if reserva_modificada %}<span class="badge bg-warning text-dark">supuesto</span>{% else %}<span class="badge bg-secondary">dato real</span>{% endif %}</td><td class="text-end">{{ reserva }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100 {% if elegida == 'A' %}border-success border-2{% endif %}">
+      <div class="card-header bg-white fw-bold">Alternativa A: Reasignar buses de rutas de baja demanda</div>
+      <div class="card-body">
+        <p class="small text-muted">Toma buses del excedente real de las otras rutas.</p>
+        <p class="mb-1">Buses liberables en otras rutas: <strong>{{ liberables_total }}</strong></p>
+        <p class="mb-1">Buses reasignados: <strong>{{ alt_a.buses }}</strong></p>
+        <p class="mb-1">Capacidad resultante: <strong>{{ alt_a.capacidad }} pas/h</strong></p>
+        <p class="mb-2">Cobertura de la demanda:
+          <span class="badge {% if alt_a.cubre %}bg-success{% else %}bg-danger{% endif %}">{{ alt_a.cobertura|floatformat:1 }}%</span>
+        </p>
+        <p class="small mb-2"><strong>Impacto:</strong> {% if alt_a.buses %}se retira(n) {{ alt_a.buses }} bus(es) de rutas de baja demanda.{% else %}no se mueve ningún bus.{% endif %}</p>
+        <table class="table table-sm small mb-0">
+          <thead class="table-light"><tr><th>Otra ruta</th><th class="text-end">Excedente</th><th class="text-end">Liberables</th></tr></thead>
+          <tbody>
+            {% for o in otras %}
+              <tr><td>{{ o.ruta.codigo_ruta }}</td><td class="text-end">{{ o.excedente }} pas/h</td><td class="text-end">{{ o.liberables }}</td></tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-muted">No hay otras rutas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100 {% if elegida == 'B' %}border-success border-2{% endif %}">
+      <div class="card-header bg-white fw-bold">Alternativa B: Ajustar intervalos de frecuencia</div>
+      <div class="card-body">
+        <p class="small text-muted">Acorta el intervalo entre salidas usando buses en reserva.</p>
+        <p class="mb-1">Buses de reserva usados: <strong>{{ alt_b.buses }}</strong></p>
+        <p class="mb-1">Nuevo intervalo: <strong>cada {{ alt_b.intervalo|floatformat:1 }} min</strong> (antes {{ frecuencia }} min)</p>
+        <p class="mb-1">Capacidad resultante: <strong>{{ alt_b.capacidad }} pas/h</strong></p>
+        <p class="mb-2">Cobertura de la demanda:
+          <span class="badge {% if alt_b.cubre %}bg-success{% else %}bg-danger{% endif %}">{{ alt_b.cobertura|floatformat:1 }}%</span>
+        </p>
+        <p class="small mb-0"><strong>Impacto:</strong> {% if alt_b.buses %}usa {{ alt_b.buses }} bus(es) de la reserva; el intervalo mínimo permitido es {{ intervalo_min }} min.{% else %}no se agrega ningún bus.{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="small text-muted">Regla de decisión: se elige la alternativa que cubre toda la demanda; si ambas cubren, se prefiere la B porque no quita servicio a otras rutas; si ninguna cubre, se elige la de mayor cobertura.</p>
+{% endif %}
+{% endblock %}
