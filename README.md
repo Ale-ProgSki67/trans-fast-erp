@@ -35,10 +35,10 @@
 | 1.4 | [📊 Efectos demostrados en el prototipo y medición de impacto real](#-14-efectos-demostrados-en-el-prototipo-y-medición-de-impacto-real) |
 | — | [👨‍💻 Equipo de desarrollo](#-equipo-de-desarrollo) |
 | 2 | [🧬 Modelado de procesos (BPMN) y modelo de datos (3FN)](#2-modelado-de-procesos-bpmn-y-modelo-de-datos-3fn) |
-| 3 | [🛠️ Manual de instalación y uso](#-3-manual-de-instalación-y-uso) |
+| 3 | [📦 Manual de instalación y uso](#-3-manual-de-instalación-y-uso) |
 | 4 | [🧪 Pruebas: caso válido y excepción](#-4-pruebas-caso-válido-y-excepción) |
 | 5 | [📊 Indicadores gerenciales (MIS) y simulador (DSS)](#-5-indicadores-gerenciales-mis-y-simulador-dss) |
-| 6 | [🗂️ Estructura del proyecto y persistencia](#-6-estructura-del-proyecto-y-persistencia) |
+| 6 | [📁 Estructura del proyecto y persistencia](#-6-estructura-del-proyecto-y-persistencia) |
 | 7 | [👥 Gestión del equipo](#-7-gestión-del-equipo) |
 
 ---
@@ -237,7 +237,7 @@ Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían 
 
 ---
 
-## 🛠️ 3. Manual de instalación y uso
+## 📦 3. Manual de instalación y uso
 
 ### 3.1. Requisitos
 - Python 3.12 o superior
@@ -332,7 +332,7 @@ Compara dos alternativas para cubrir la demanda de la hora pico de una ruta, con
 
 ---
 
-## 🗂️ 6. Estructura del proyecto y persistencia
+## 📁 6. Estructura del proyecto y persistencia
 
 ```text
 trans-fast-erp/
