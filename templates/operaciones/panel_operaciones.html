@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">Operaciones y Despacho</h2>
+  <p class="text-muted mb-0">Asignación de Ruta, Unidad y Conductor con validación en tiempo real (Mantenimiento + RRHH).</p>
+</div>
+
+<div class="row g-4">
+  <!-- 1. REGISTRAR DESPACHO -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">1. Registrar Despacho</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="crear_despacho">
+
+          <div class="mb-3">
+            <label class="form-label">Ruta</label>
+            <select name="ruta" class="form-select" required>
+              <option value="">-- Seleccione una ruta --</option>
+              {% for ruta in rutas %}
+                <option value="{{ ruta.id_ruta }}">{{ ruta.codigo_ruta }} - {{ ruta.nombre_ruta }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Unidad</label>
+            <select name="unidad" class="form-select" required>
+              <option value="">-- Seleccione una unidad --</option>
+              {% for unidad in unidades %}
+                <option value="{{ unidad.id_unidad }}">Disco {{ unidad.numero_disco }} ({{ unidad.placa }}) — {{ unidad.estado_unidad.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Conductor</label>
+            <select name="conductor" class="form-select" required>
+              <option value="">-- Seleccione un conductor --</option>
+              {% for item in conductores_info %}
+                <option value="{{ item.conductor.id_conductor }}">
+                  {{ item.conductor.apellidos }} {{ item.conductor.nombres }} — {{ item.conductor.estado_conductor.nombre }} / Licencia {% if item.licencia_vigente %}VIGENTE{% else %}VENCIDA{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Fecha y hora programada</label>
+            <input type="datetime-local" name="fecha_hora_programada" class="form-control" value="{{ ahora_input }}" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Registrar despacho</button>
+          <p class="small text-muted mt-2 mb-0">Si la unidad está EN_TALLER o la licencia está vencida, el sistema registra el despacho como RECHAZADO (excepción).</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <!-- 2. ESTADO DE FLOTA -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold">2. Estado de la Flota (desde Mantenimiento)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Disco</th><th>Placa</th><th>Estado</th><th>Orden de bloqueo</th></tr>
+          </thead>
+          <tbody>
+            {% for unidad in unidades %}
+              <tr>
+                <td>{{ unidad.numero_disco }}</td>
+                <td>{{ unidad.placa }}</td>
+                <td>
+                  {% if unidad.estado_unidad.nombre == "OPERATIVA" %}
+                    <span class="badge bg-success">OPERATIVA</span>
+                  {% else %}
+                    <span class="badge bg-danger">{{ unidad.estado_unidad.nombre }}</span>
+                  {% endif %}
+                </td>
+                <td>{% if unidad.orden_bloqueo_id %}ORD-{{ unidad.orden_bloqueo_id|stringformat:"03d" }}{% else %}—{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-3">No hay unidades registradas. Regístrelas en Taller y Mantenimiento.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. CONDUCTORES -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">3. Conductores (Recursos Humanos)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Conductor</th><th>Cédula</th><th>Estado</th><th>Licencia</th><th>Vence</th></tr>
+          </thead>
+          <tbody>
+            {% for item in conductores_info %}
+              <tr>
+                <td>{{ item.conductor.apellidos }} {{ item.conductor.nombres }}</td>
+                <td>{{ item.conductor.cedula }}</td>
+                <td>
+                  {% if item.conductor.estado_conductor.nombre == "ACTIVO" %}
+                    <span class="badge bg-success">ACTIVO</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ item.conductor.estado_conductor.nombre }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.licencia_vigente %}
+                    <span class="badge bg-success">Tipo {{ item.licencia.tipo_licencia.codigo }} VIGENTE</span>
+                  {% else %}
+                    <span class="badge bg-danger">VENCIDA</span>
+                  {% endif %}
+                </td>
+                <td>{% if item.licencia %}{{ item.licencia.fecha_vencimiento|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No hay conductores registrados. Use el formulario de abajo.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. HISTORIAL DE DESPACHOS -->
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white fw-bold">4. Historial de Despachos</div>
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Código</th><th>Ruta</th><th>Unidad</th><th>Conductor</th><th>Programado</th><th>Salida real</th><th>Estado</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for d in despachos %}
+          <tr>
+            <td>DESP-{{ d.id_despacho|stringformat:"03d" }}</td>
+            <td>{{ d.ruta.codigo_ruta }}</td>
+            <td>{{ d.unidad.placa }}</td>
+            <td>{{ d.conductor.apellidos }} {{ d.conductor.nombres }}</td>
+            <td>{{ d.fecha_hora_programada|date:"d/m/Y H:i" }}</td>
+            <td>{% if d.fecha_hora_salida_real %}{{ d.fecha_hora_salida_real|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
+            <td>
+              {% if d.estado_despacho.nombre == "COMPLETADO" %}
+                <span class="badge bg-success">COMPLETADO</span>
+              {% elif d.estado_despacho.nombre == "RECHAZADO" %}
+                <span class="badge bg-danger">RECHAZADO</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">PROGRAMADO</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if d.estado_despacho.nombre == "PROGRAMADO" %}
+                <form method="post" action="{% url 'confirmar_salida' d.id_despacho %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Confirmar salida</button>
+                </form>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-3">Aún no hay despachos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 5. REGISTROS RÁPIDOS -->
+<div class="row g-4 mt-1">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">5. Nueva Ruta</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="crear_ruta">
+          <div class="row g-2">
+            <div class="col-4"><label class="form-label">Código</label><input name="codigo_ruta" class="form-control" placeholder="R-01" required></div>
+            <div class="col-8"><label class="form-label">Nombre</label><input name="nombre_ruta" class="form-control" placeholder="Carcelén - Quitumbe" required></div>
+            <div class="col-6"><label class="form-label">Frecuencia (min)</label><input type="number" min="1" name="frecuencia_minutos" class="form-control" value="10"></div>
+            <div class="col-6"><label class="form-label">Demanda hora pico</label><input type="number" min="0" name="demanda_hora_pico" class="form-control" value="200"></div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary w-100 mt-3">Guardar ruta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">6. Nuevo Conductor + Licencia (RRHH)</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="crear_conductor">
+          <div class="row g-2">
+            <div class="col-4"><label class="form-label">Cédula</label><input name="cedula" maxlength="10" class="form-control" required></div>
+            <div class="col-4"><label class="form-label">Nombres</label><input name="nombres" class="form-control" required></div>
+            <div class="col-4"><label class="form-label">Apellidos</label><input name="apellidos" class="form-control" required></div>
+            <div class="col-6">
+              <label class="form-label">Estado</label>
+              <select name="estado_conductor" class="form-select" required>
+                {% for e in estados_conductor %}<option value="{{ e.id_estado_conductor }}">{{ e.nombre }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Tipo de licencia</label>
+              <select name="tipo_licencia" class="form-select" required>
+                {% for t in tipos_licencia %}<option value="{{ t.id_tipo_licencia }}">Tipo {{ t.codigo }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label">Fecha emisión</label><input type="date" name="fecha_emision" class="form-control" value="{{ hoy_input }}" required></div>
+            <div class="col-6"><label class="form-label">Fecha vencimiento</label><input type="date" name="fecha_vencimiento" class="form-control" required></div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary w-100 mt-3">Guardar conductor</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
