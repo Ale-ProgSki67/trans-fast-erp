@@ -355,6 +355,22 @@ trans-fast-erp/
 
 ## 👥 7. Gestión del equipo
 
-- Tablero Kanban **Gestión ERP - Trans Fast.Inc** en GitHub Projects, con un Issue por tarea.
-- Una rama `feature/*` por Issue, integrada a `main` mediante Pull Requests con `Closes #N`.
-- Roles: Administrador, Desarrollador y Asegurador de Calidad (QA).
+### 7.1. Organización del trabajo
+
+- Tablero Kanban **Gestión ERP - Trans Fast.Inc** en GitHub Projects, con un Issue por tarea asignado a su responsable.
+- Una rama `feature/*` o `fix/*` por tarea, integrada a `main` mediante Pull Requests con `Closes #N`.
+
+### 7.2. Registro del equipo
+
+| Integrante | Rol | Tareas asignadas (Issues) | Aporte realizado | Evidencia |
+|---|---|---|---|---|
+| **Alejandro Iván Calispa Carvajal** ([@Ale-ProgSki67](https://github.com/Ale-ProgSki67)) | Administrador | #2 Análisis del SI · #3 BPMN y modelo de datos · #5 Operaciones/Despacho; administración del tablero e integración de PR | Redactó el análisis del SI y la trazabilidad TPS → MIS → DSS; publicó los diagramas BPMN y 3FN; implementó Operaciones/Despacho con la regla de bloqueo; integró en el repositorio el Panel MIS, el Simulador DSS, la interfaz unificada, los datos de prueba y el manual del README | [Commits](https://github.com/Ale-ProgSki67/trans-fast-erp/commits?author=Ale-ProgSki67) · PR [#11](https://github.com/Ale-ProgSki67/trans-fast-erp/pull/11)–[#16](https://github.com/Ale-ProgSki67/trans-fast-erp/pull/16) |
+| **Fausto David Chicaiza Vásquez** ([@DarkSoft04](https://github.com/DarkSoft04)) | Desarrollador | #4 Django base y Mantenimiento · #5 Operaciones/Despacho · #6 Panel MIS · #7 Simulador DSS | Configuró el proyecto Django, creó los 14 modelos en 3FN e implementó el módulo de Mantenimiento con el bloqueo automático de unidades | [Commits](https://github.com/Ale-ProgSki67/trans-fast-erp/commits?author=DarkSoft04) · PR [#10](https://github.com/Ale-ProgSki67/trans-fast-erp/pull/10) |
+| **Juan Diego Almeida Castro** ([@Arrozito-code](https://github.com/Arrozito-code)) | Asegurador de Calidad (QA) | #3 BPMN y modelo de datos · #8 Interfaz y alertas · #9 Datos de prueba y manual | Revisó el prototipo contra la rúbrica; agregó la trazabilidad de despachos rechazados (FK a la orden de bloqueo, `motivo_rechazo` y `orden_relacionada`); corrigió la alerta al abrir una orden y la codificación de `requirements.txt`; actualizó el README | [Commits](https://github.com/Ale-ProgSki67/trans-fast-erp/commits?author=Arrozito-code) · PR [#17](https://github.com/Ale-ProgSki67/trans-fast-erp/pull/17) |
+
+### 7.3. Revisión e integración del trabajo
+
+1. Cada tarea se registró como Issue en el tablero Kanban, con su responsable asignado, y se desarrolló en su propia rama.
+2. Antes de integrar, se probó localmente partiendo de una base nueva (`migrate` + `cargar_datos_prueba`) y ejecutando los casos de prueba del apartado 4 (caso válido y excepciones).
+3. Los cambios se integraron a `main` mediante Pull Requests. En la revisión de QA se detectó que el motivo del rechazo no quedaba guardado en la base de datos; la corrección se entregó en el PR #17, creado por Juan Diego e integrado por Alejandro.
+4. Después de cada integración, el equipo actualizó su copia local con `git pull` y volvió a verificar el flujo Mantenimiento → Operaciones → MIS → DSS.
