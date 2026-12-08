@@ -65,12 +65,12 @@ def panel_mantenimiento(request):
                     descripcion_falla=falla,
                 )
                 unidad.estado_unidad = estados_unidad["EN_TALLER"]
-                unidad.orden_bloqueo_id = orden.id_orden
+                unidad.orden_bloqueo = orden
                 unidad.save()
 
             messages.warning(
                 request,
-                f"Orden ORD-{orden.id_orden:03d} creada. Unidad {unidad.placa} marcada como "
+                f"Orden {orden.codigo} creada. Unidad {unidad.placa} marcada como "
                 f"EN_TALLER y BLOQUEADA para despacho.",
             )
             return redirect("panel_mantenimiento")
@@ -84,7 +84,7 @@ def panel_mantenimiento(request):
             if orden.estado_orden == estados_orden["CERRADA"]:
                 messages.warning(
                     request,
-                    f"La orden ORD-{orden.id_orden:03d} ya estaba cerrada.",
+                    f"La orden {orden.codigo} ya estaba cerrada.",
                 )
                 return redirect("panel_mantenimiento")
 
@@ -95,12 +95,12 @@ def panel_mantenimiento(request):
 
                 unidad = orden.unidad
                 unidad.estado_unidad = estados_unidad["OPERATIVA"]
-                unidad.orden_bloqueo_id = None
+                unidad.orden_bloqueo = None
                 unidad.save()
 
             messages.success(
                 request,
-                f"Orden ORD-{orden.id_orden:03d} cerrada. Unidad {unidad.placa} liberada y "
+                f"Orden {orden.codigo} cerrada. Unidad {unidad.placa} liberada y "
                 f"disponible (OPERATIVA).",
             )
             return redirect("panel_mantenimiento")
@@ -112,6 +112,6 @@ def panel_mantenimiento(request):
         "tipos": TipoMantenimiento.objects.all(),
         "ordenes": OrdenMantenimiento.objects.select_related(
             "unidad", "tipo_mantenimiento", "estado_orden"
-        ).order_by("-id_orden"),
+        ).order_by("-numero"),
     }
     return render(request, "mantenimiento/panel.html", context)

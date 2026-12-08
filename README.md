@@ -12,7 +12,7 @@
 
 ![ERP](https://img.shields.io/badge/Tipo-Sistema_ERP-2EE6D6?style=for-the-badge&labelColor=0B1E2D)
 ![Django](https://img.shields.io/badge/Prototipo-Django-2EE6D6?style=for-the-badge&logo=django&logoColor=white&labelColor=0B1E2D)
-![BD](https://img.shields.io/badge/Base_de_Datos-Relacional_Única-2EE6D6?style=for-the-badge&logo=databricks&logoColor=white&labelColor=0B1E2D)
+![BD](https://img.shields.io/badge/Base_de_Datos-MongoDB-2EE6D6?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=0B1E2D)
 ![PUCE](https://img.shields.io/badge/PUCE-Ingeniería_en_Sistemas-2EE6D6?style=for-the-badge&labelColor=0B1E2D)
 
 <br/>
@@ -77,7 +77,7 @@
 ## 🧩 1.2. Justificación de por qué es un ERP
 
 > [!NOTE]
-> **Trans Fast.Inc** es un sistema ERP porque unifica los procesos de **Operaciones/Despacho**, **Mantenimiento** y **Recursos Humanos** sobre una **base de datos relacional única**.
+> **Trans Fast.Inc** es un sistema ERP porque unifica los procesos de **Operaciones/Despacho**, **Mantenimiento** y **Recursos Humanos** sobre una **base de datos única (MongoDB)**.
 >
 > Elimina los silos de información (hojas de cálculo separadas) garantizando **integración interdepartamental en tiempo real**: cualquier transacción registrada en Mantenimiento o RRHH actualiza al instante las restricciones operativas disponibles en Despacho.
 
@@ -86,7 +86,7 @@
 flowchart LR
     RRHH["👥 Recursos Humanos<br/><i>Conductores y licencias</i>"]
     MANT["🔧 Mantenimiento<br/><i>Órdenes de trabajo</i>"]
-    BD[("🗄️ Base de datos<br/>relacional única")]
+    BD[("🗄️ Base de datos<br/>única (MongoDB)")]
     OPS["🚦 Operaciones / Despacho<br/><i>Turnos y frecuencias</i>"]
 
     RRHH -- "Licencia vigente" --> BD
@@ -98,7 +98,7 @@ flowchart LR
 
 | ❌ Antes (sin ERP) | ✅ Con Trans Fast.Inc |
 |:--|:--|
-| Hojas de cálculo separadas por área | Una sola base de datos relacional |
+| Hojas de cálculo separadas por área | Una sola base de datos compartida (MongoDB) |
 | Información aislada en silos | Integración interdepartamental |
 | Actualizaciones manuales y tardías | Restricciones actualizadas al instante |
 
@@ -242,6 +242,7 @@ Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían 
 ### 3.1. Requisitos
 - Python 3.12 o superior
 - Git
+- MongoDB Community Server 7.0 o superior, ejecutándose en `localhost:27017` (opcional: MongoDB Compass para ver los datos)
 - Navegador web (Chrome o Edge)
 
 ### 3.2. Instalación y ejecución
@@ -259,7 +260,7 @@ python manage.py runserver
 
 - En Linux/macOS, la activación es `source .venv/bin/activate`.
 - Si PowerShell bloquea la activación, usar el terminal **Command Prompt (cmd)**.
-- El archivo `db.sqlite3` no se versiona: se crea con `migrate` y se llena con `cargar_datos_prueba`.
+- La base de datos `transfast_erp` se crea en MongoDB al ejecutar `migrate` y se llena con `cargar_datos_prueba`. Se puede revisar en MongoDB Compass.
 
 ### 3.3. Direcciones del sistema
 
@@ -292,7 +293,7 @@ El comando es idempotente: se puede ejecutar varias veces sin duplicar datos.
 
 ## 🧪 4. Pruebas: caso válido y excepción
 
-Partir de una base recién cargada (para reiniciar: borrar `db.sqlite3`, ejecutar `python manage.py migrate` y luego `python manage.py cargar_datos_prueba`). Ejecutar en este orden, en `/operaciones/` salvo que se indique otra dirección.
+Partir de una base recién cargada (para reiniciar: eliminar la base `transfast_erp` desde MongoDB Compass, ejecutar `python manage.py migrate` y luego `python manage.py cargar_datos_prueba`). Ejecutar en este orden, en `/operaciones/` salvo que se indique otra dirección.
 
 | N.º | Prueba | Datos | Resultado esperado |
 |---|---|---|---|
@@ -343,13 +344,14 @@ trans-fast-erp/
 │   └── views_dss.py # Simulador DSS
 ├── mantenimiento/   # órdenes de trabajo y bloqueo de unidades (TPS)
 ├── operaciones/     # rutas, paradas y despachos con validación (TPS)
+├── mongo_migrations/ # migraciones de admin, auth y contenttypes adaptadas a MongoDB
 ├── templates/       # base.html y plantillas por módulo
 ├── transfast_erp/   # configuración del proyecto
 ├── requirements.txt
 └── manage.py
 ```
 
-**Persistencia:** base de datos relacional nativa de Django (**SQLite**), con las 14 tablas en 3FN del apartado 2.2 y migraciones versionadas.
+**Persistencia:** **MongoDB** desde Django mediante el backend oficial `django-mongodb-backend` (base `transfast_erp`). Las 14 entidades del apartado 2.2 se guardan como colecciones; las claves primarias son `ObjectId` y las relaciones entre módulos se mantienen con `ForeignKey`. Las órdenes y los despachos conservan un número correlativo legible (`ORD-001`, `DESP-001`) para la trazabilidad.
 
 ---
 

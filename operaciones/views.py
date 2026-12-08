@@ -126,7 +126,7 @@ def panel_operaciones(request):
                 if unidad.orden_bloqueo_id:
                     motivos_rechazo.append(
                         f"Unidad Disco {unidad.numero_disco} ({unidad.placa}) bloqueada en estado "
-                        f"{unidad.estado_unidad.nombre} por Orden de Mantenimiento ORD-{unidad.orden_bloqueo_id:03d}."
+                        f"{unidad.estado_unidad.nombre} por Orden de Mantenimiento {unidad.orden_bloqueo.codigo}."
                     )
                 else:
                     motivos_rechazo.append(
@@ -164,7 +164,7 @@ def panel_operaciones(request):
                 )
                 messages.error(
                     request,
-                    f"EXCEPCIÓN — DESPACHO RECHAZADO (DESP-{despacho.id_despacho:03d}): "
+                    f"EXCEPCIÓN — DESPACHO RECHAZADO ({despacho.codigo}): "
                     + " | ".join(motivos_rechazo),
                 )
             else:
@@ -178,16 +178,15 @@ def panel_operaciones(request):
                 )
                 messages.success(
                     request,
-                    f"Despacho DESP-{despacho.id_despacho:03d} PROGRAMADO con éxito: "
+                    f"Despacho {despacho.codigo} PROGRAMADO con éxito: "
                     f"Ruta {ruta.codigo_ruta} | Unidad {unidad.placa} | Conductor {conductor.nombres} {conductor.apellidos}.",
                 )
             return redirect("panel_operaciones")
 
     unidades = UnidadTransporte.objects.select_related("estado_unidad").order_by("numero_disco")
     rutas = Ruta.objects.all().order_by("codigo_ruta")
-    conductores_qs = Conductor.objects.select_related("estado_conductor").prefetch_related(
-        "licencias__tipo_licencia"
-    ).order_by("apellidos", "nombres")
+    # prefetch_related no es compatible con MongoDB; las licencias se consultan por conductor
+    conductores_qs = Conductor.objects.select_related("estado_conductor").order_by("apellidos", "nombres")
 
     conductores_info = []
     for cond in conductores_qs:
@@ -203,7 +202,7 @@ def panel_operaciones(request):
 
     despachos = (
         Despacho.objects.select_related("unidad", "conductor", "ruta", "estado_despacho")
-        .order_by("-id_despacho")
+        .order_by("-numero")
     )
 
     contexto = {
@@ -231,7 +230,7 @@ def confirmar_salida(request, id_despacho):
         if despacho.estado_despacho.nombre != "PROGRAMADO":
             messages.warning(
                 request,
-                f"El despacho DESP-{despacho.id_despacho:03d} no está en estado PROGRAMADO.",
+                f"El despacho {despacho.codigo} no está en estado PROGRAMADO.",
             )
             return redirect("panel_operaciones")
 
@@ -241,14 +240,14 @@ def confirmar_salida(request, id_despacho):
             despacho.orden_relacionada = despacho.unidad.orden_bloqueo
             despacho.save()
             orden_txt = (
-                f"ORD-{despacho.unidad.orden_bloqueo_id:03d}"
+                despacho.unidad.orden_bloqueo.codigo
                 if despacho.unidad.orden_bloqueo_id
                 else "sin orden vinculada"
             )
             messages.error(
                 request,
                 f"Salida bloqueada: la unidad {despacho.unidad.placa} ingresó al taller ({orden_txt}). "
-                f"DESP-{despacho.id_despacho:03d} cambió a RECHAZADO.",
+                f"{despacho.codigo} cambió a RECHAZADO.",
             )
             return redirect("panel_operaciones")
 
@@ -257,7 +256,7 @@ def confirmar_salida(request, id_despacho):
         despacho.save()
         messages.success(
             request,
-            f"Salida confirmada en terminal: DESP-{despacho.id_despacho:03d} marcado como COMPLETADO.",
+            f"Salida confirmada en terminal: {despacho.codigo} marcado como COMPLETADO.",
         )
 
     return redirect("panel_operaciones")

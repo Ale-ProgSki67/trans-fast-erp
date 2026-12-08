@@ -68,7 +68,7 @@
                 </td>
                 <td>
                   {% if u.orden_bloqueo_id %}
-                    <span class="text-danger fw-semibold">Bloqueada por ORD-{{ u.orden_bloqueo_id|stringformat:"03d" }}</span>
+                    <span class="text-danger fw-semibold">Bloqueada por {{ u.orden_bloqueo.codigo }}</span>
                   {% else %}
                     <span class="text-success">Disponible para ruta</span>
                   {% endif %}
@@ -92,7 +92,7 @@
           <tbody>
             {% for o in ordenes %}
               <tr>
-                <td class="fw-bold">ORD-{{ o.id_orden|stringformat:"03d" }}</td>
+                <td class="fw-bold">{{ o.codigo }}</td>
                 <td>{{ o.unidad.placa }}</td>
                 <td>
                   {% if o.tipo_mantenimiento.nombre == "PREVENTIVO" %}
@@ -111,7 +111,7 @@
                 </td>
                 <td>
                   {% if o.estado_orden.nombre == "ABIERTA" %}
-                    <form method="post" class="d-inline" onsubmit="return confirm('¿Cerrar la orden ORD-{{ o.id_orden|stringformat:'03d' }} y liberar la unidad {{ o.unidad.placa }}?');">
+                    <form method="post" class="d-inline" onsubmit="return confirm('¿Cerrar la orden {{ o.codigo }} y liberar la unidad {{ o.unidad.placa }}?');">
                       {% csrf_token %}
                       <input type="hidden" name="accion" value="cerrar_orden">
                       <input type="hidden" name="orden_id" value="{{ o.id_orden }}">

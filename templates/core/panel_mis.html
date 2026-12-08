@@ -51,7 +51,7 @@
             <li class="list-group-item px-0">
               <span class="badge bg-danger">{{ u.estado_unidad.nombre }}</span>
               Disco {{ u.numero_disco }} ({{ u.placa }})
-              {% if u.orden_bloqueo_id %}— bloqueada por ORD-{{ u.orden_bloqueo_id|stringformat:"03d" }}{% endif %}
+              {% if u.orden_bloqueo_id %}— bloqueada por {{ u.orden_bloqueo.codigo }}{% endif %}
             </li>
           {% empty %}
             <li class="list-group-item px-0 text-success">Toda la flota está operativa.</li>

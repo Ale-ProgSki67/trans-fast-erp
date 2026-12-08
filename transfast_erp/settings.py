@@ -31,15 +31,16 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
+    'transfast_erp.apps.MongoAdminConfig',
+    'transfast_erp.apps.MongoAuthConfig',
+    'transfast_erp.apps.MongoContentTypesConfig',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "core",
     "mantenimiento",
     "operaciones",
+    "django_mongodb_backend",
 ]
 
 MIDDLEWARE = [
@@ -75,11 +76,23 @@ WSGI_APPLICATION = 'transfast_erp.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# Persistencia en MongoDB mediante el backend oficial django-mongodb-backend
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django_mongodb_backend",
+        "HOST": "mongodb://localhost:27017",
+        "NAME": "transfast_erp",
     }
+}
+
+# MongoDB no admite AutoField: las claves primarias son ObjectId
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
+
+# Migraciones de las apps de Django adaptadas a ObjectId
+MIGRATION_MODULES = {
+    "admin": "mongo_migrations.admin",
+    "auth": "mongo_migrations.auth",
+    "contenttypes": "mongo_migrations.contenttypes",
 }
 
 

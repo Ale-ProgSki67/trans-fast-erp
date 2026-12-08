@@ -38,8 +38,8 @@ def simulador_dss(request):
         return render(request, "core/simulador_dss.html", contexto)
 
     # --- Datos reales + supuestos variables ---
-    ruta_id = _entero(request.GET.get("ruta"), rutas[0].id_ruta)
-    ruta = next((r for r in rutas if r.id_ruta == ruta_id), rutas[0])
+    ruta_id = request.GET.get("ruta", "")
+    ruta = next((r for r in rutas if str(r.id_ruta) == ruta_id), rutas[0])
 
     demanda_txt = request.GET.get("demanda", "").strip()
     reserva_txt = request.GET.get("reserva", "").strip()
