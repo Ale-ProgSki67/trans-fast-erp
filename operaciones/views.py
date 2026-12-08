@@ -159,6 +159,8 @@ def panel_operaciones(request):
                     estado_despacho=estados_despacho["RECHAZADO"],
                     fecha_hora_programada=fecha_prog,
                     fecha_hora_salida_real=None,
+                    motivo_rechazo=" | ".join(motivos_rechazo),
+                    orden_relacionada=unidad.orden_bloqueo,
                 )
                 messages.error(
                     request,
@@ -235,6 +237,8 @@ def confirmar_salida(request, id_despacho):
 
         if despacho.unidad.estado_unidad.nombre != "OPERATIVA":
             despacho.estado_despacho = estados_despacho["RECHAZADO"]
+            despacho.motivo_rechazo = f"La unidad {despacho.unidad.placa} ingresó al taller antes de la salida."
+            despacho.orden_relacionada = despacho.unidad.orden_bloqueo
             despacho.save()
             orden_txt = (
                 f"ORD-{despacho.unidad.orden_bloqueo_id:03d}"

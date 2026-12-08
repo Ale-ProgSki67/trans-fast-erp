@@ -152,6 +152,8 @@
                 <span class="badge bg-success">COMPLETADO</span>
               {% elif d.estado_despacho.nombre == "RECHAZADO" %}
                 <span class="badge bg-danger">RECHAZADO</span>
+                {% if d.orden_relacionada_id %}<div class="small text-danger">Causa: ORD-{{ d.orden_relacionada_id|stringformat:"03d" }}</div>{% endif %}
+                {% if d.motivo_rechazo %}<div class="small text-muted">{{ d.motivo_rechazo }}</div>{% endif %}
               {% else %}
                 <span class="badge bg-warning text-dark">PROGRAMADO</span>
               {% endif %}

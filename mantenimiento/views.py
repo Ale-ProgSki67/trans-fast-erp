@@ -68,7 +68,7 @@ def panel_mantenimiento(request):
                 unidad.orden_bloqueo_id = orden.id_orden
                 unidad.save()
 
-            messages.error(
+            messages.warning(
                 request,
                 f"Orden ORD-{orden.id_orden:03d} creada. Unidad {unidad.placa} marcada como "
                 f"EN_TALLER y BLOQUEADA para despacho.",

@@ -51,5 +51,14 @@ class Despacho(models.Model):
     fecha_hora_programada = models.DateTimeField()
     fecha_hora_salida_real = models.DateTimeField(null=True, blank=True)
 
+    motivo_rechazo = models.TextField(blank=True, default="")
+    orden_relacionada = models.ForeignKey(
+        "mantenimiento.OrdenMantenimiento",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="despachos_rechazados",
+    )
+
     def __str__(self):
         return f"DESP-{self.id_despacho:03d} | {self.ruta.codigo_ruta} - {self.unidad.placa} ({self.estado_despacho.nombre})"
