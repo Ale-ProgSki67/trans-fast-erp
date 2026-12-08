@@ -29,7 +29,12 @@ class UnidadTransporte(models.Model):
     capacidad_pasajeros = models.PositiveIntegerField(default=40)
     kilometraje = models.PositiveIntegerField(default=0)
     estado_unidad = models.ForeignKey(EstadoUnidad, on_delete=models.PROTECT)
-    orden_bloqueo_id = models.IntegerField(null=True, blank=True)
+    orden_bloqueo = models.ForeignKey(
+        "mantenimiento.OrdenMantenimiento",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="unidades_bloqueadas",)
 
     def __str__(self):
         return f"Disco {self.numero_disco} ({self.placa}) - {self.estado_unidad.nombre}"

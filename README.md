@@ -283,9 +283,10 @@ El comando es idempotente: se puede ejecutar varias veces sin duplicar datos.
 
 ### 3.5. Reglas de negocio integradas
 
-1. **Mantenimiento → Operaciones:** al abrir una orden, la unidad pasa a `EN_TALLER` y guarda `orden_bloqueo_id`; al cerrarla vuelve a `OPERATIVA`.
+1. **Mantenimiento → Operaciones:** al abrir una orden, la unidad pasa a `EN_TALLER` y guarda la relación `orden_bloqueo` (FK a la orden de mantenimiento); al cerrarla vuelve a `OPERATIVA`.
 2. **RRHH → Operaciones:** el conductor debe estar `ACTIVO` y tener una licencia con vencimiento posterior o igual a la fecha del despacho.
 3. **Excepción:** si falla cualquier regla, el despacho se registra como `RECHAZADO` y se muestra una alerta con el motivo y el ID de la orden de taller.
+4. **Trazabilidad:** cada despacho rechazado guarda en la base de datos su `motivo_rechazo` y la `orden_relacionada` que lo causó, visibles en el Historial de Despachos.
 
 ---
 
@@ -303,7 +304,7 @@ Partir de una base recién cargada (para reiniciar: borrar `db.sqlite3`, ejecuta
 | CP-06 | **Simulador DSS** (`/gerencial/simulador/`) | R-01 con datos reales | Capacidad actual 315 pas/h, déficit 35; ambas alternativas cubren la demanda y se recomienda la **B** |
 | CP-06b | **Variar un supuesto** | Buses en reserva = 0 | La recomendación cambia a la **Alternativa A** |
 | CP-06c | **Variar la demanda** | Demanda pico = 500 | Ninguna alternativa cubre toda la demanda; la mejor es la **B** (88,2 %) |
-| CP-07 | **Ciclo con Mantenimiento** (`/mantenimiento/`) | Abrir orden para el Disco 101 | Alerta roja de bloqueo. Un despacho con el Disco 101 se rechaza por **ORD-002**. Al presionar **Cerrar y Liberar** (alerta verde), el despacho vuelve a aceptarse |
+| CP-07 | **Ciclo con Mantenimiento** (`/mantenimiento/`) | Abrir orden para el Disco 101 | Alerta amarilla de bloqueo. Un despacho con el Disco 101 se rechaza por **ORD-002**. Al presionar **Cerrar y Liberar** (alerta verde), el despacho vuelve a aceptarse |
 | CP-08 | **Validación de formularios** | Descripción de falla solo con espacios | Alerta roja y no se crea ninguna orden |
 
 ---
