@@ -81,7 +81,7 @@
                     <span class="badge bg-danger">{{ unidad.estado_unidad.nombre }}</span>
                   {% endif %}
                 </td>
-                <td>{% if unidad.orden_bloqueo_id %}ORD-{{ unidad.orden_bloqueo_id|stringformat:"03d" }}{% else %}—{% endif %}</td>
+                <td>{% if unidad.orden_bloqueo_id %}{{ unidad.orden_bloqueo.codigo }}{% else %}—{% endif %}</td>
               </tr>
             {% empty %}
               <tr><td colspan="4" class="text-center text-muted py-3">No hay unidades registradas. Regístrelas en Taller y Mantenimiento.</td></tr>
@@ -141,7 +141,7 @@
       <tbody>
         {% for d in despachos %}
           <tr>
-            <td>DESP-{{ d.id_despacho|stringformat:"03d" }}</td>
+            <td>{{ d.codigo }}</td>
             <td>{{ d.ruta.codigo_ruta }}</td>
             <td>{{ d.unidad.placa }}</td>
             <td>{{ d.conductor.apellidos }} {{ d.conductor.nombres }}</td>
@@ -152,7 +152,7 @@
                 <span class="badge bg-success">COMPLETADO</span>
               {% elif d.estado_despacho.nombre == "RECHAZADO" %}
                 <span class="badge bg-danger">RECHAZADO</span>
-                {% if d.orden_relacionada_id %}<div class="small text-danger">Causa: ORD-{{ d.orden_relacionada_id|stringformat:"03d" }}</div>{% endif %}
+                {% if d.orden_relacionada_id %}<div class="small text-danger">Causa: {{ d.orden_relacionada.codigo }}</div>{% endif %}
                 {% if d.motivo_rechazo %}<div class="small text-muted">{{ d.motivo_rechazo }}</div>{% endif %}
               {% else %}
                 <span class="badge bg-warning text-dark">PROGRAMADO</span>

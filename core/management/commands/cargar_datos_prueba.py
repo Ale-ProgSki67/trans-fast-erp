@@ -74,11 +74,11 @@ class Command(BaseCommand):
                 descripcion_falla="Falla en el sistema de frenos reportada en ruta",
             )
         bus_104.estado_unidad = en_taller
-        bus_104.orden_bloqueo_id = orden.id_orden
+        bus_104.orden_bloqueo = orden
         bus_104.save()
 
         self.stdout.write(self.style.SUCCESS(
-            f"Unidades cargadas. Disco 104 bloqueado por ORD-{orden.id_orden:03d}."
+            f"Unidades cargadas. Disco 104 bloqueado por {orden.codigo}."
         ))
 
         # ---------- 3. CONDUCTORES Y LICENCIAS (RRHH) ----------

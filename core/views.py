@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.shortcuts import render
 from django.utils import timezone
@@ -38,9 +38,11 @@ def panel_mis(request):
     )
 
     # INDICADOR 2: Cumplimiento de Despachos Programados (período)
+    inicio = timezone.make_aware(datetime.combine(desde, time.min))
+    fin = timezone.make_aware(datetime.combine(hasta + timedelta(days=1), time.min))
     despachos = Despacho.objects.filter(
-        fecha_hora_programada__date__gte=desde,
-        fecha_hora_programada__date__lte=hasta,
+        fecha_hora_programada__gte=inicio,
+        fecha_hora_programada__lt=fin,
     )
     total_despachos = despachos.count()
     completados = despachos.filter(estado_despacho__nombre="COMPLETADO").count()
