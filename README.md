@@ -283,7 +283,7 @@ El comando es idempotente: se puede ejecutar varias veces sin duplicar datos.
 
 ### 3.5. Reglas de negocio integradas
 
-1. **Mantenimiento → Operaciones:** al abrir una orden, la unidad pasa a `EN_TALLER` y guarda y guarda la relación `orden_bloqueo` (FK a la orden de mantenimiento);; al cerrarla vuelve a `OPERATIVA`.
+1. **Mantenimiento → Operaciones:** al abrir una orden, la unidad pasa a `EN_TALLER` y guarda la relación `orden_bloqueo` (FK a la orden de mantenimiento); al cerrarla vuelve a `OPERATIVA`.
 2. **RRHH → Operaciones:** el conductor debe estar `ACTIVO` y tener una licencia con vencimiento posterior o igual a la fecha del despacho.
 3. **Excepción:** si falla cualquier regla, el despacho se registra como `RECHAZADO` y se muestra una alerta con el motivo y el ID de la orden de taller.
 4. **Trazabilidad:** cada despacho rechazado guarda en la base de datos su `motivo_rechazo` y la `orden_relacionada` que lo causó, visibles en el Historial de Despachos.
