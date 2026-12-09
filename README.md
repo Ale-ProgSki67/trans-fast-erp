@@ -247,9 +247,28 @@ Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían 
 
 ### 3.2. Instalación y ejecución
 
+**Paso 1. Comprobar que MongoDB esté encendido.** Con MongoDB Community Server instalado como servicio (opción por defecto del instalador), arranca solo con Windows. Para verificarlo, abrir una terminal y ejecutar:
+
+```bash
+Test-NetConnection -ComputerName localhost -Port 27017
+```
+
+El resultado debe indicar `TcpTestSucceeded : True`. Si dice `False`, MongoDB no está instalado o está apagado.
+
+**Paso 2. Obtener el código** (una de las dos opciones):
+
+- **Opción A, con Git:**
+
 ```bash
 git clone https://github.com/Ale-ProgSki67/trans-fast-erp.git
 cd trans-fast-erp
+```
+
+- **Opción B, con el ZIP de GitHub** (botón verde **Code** → **Download ZIP**): descomprimir y abrir la terminal en la carpeta que contiene el archivo `manage.py` (normalmente `trans-fast-erp-main`).
+
+**Paso 3. Crear el entorno e iniciar el sistema**, desde la carpeta que contiene `manage.py`:
+
+```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -257,6 +276,8 @@ python manage.py migrate
 python manage.py cargar_datos_prueba
 python manage.py runserver
 ```
+
+Cuando aparezca `Starting development server at http://127.0.0.1:8000/`, abrir esa dirección en el navegador. No cerrar la terminal mientras se usa el sistema.
 
 - En Linux/macOS, la activación es `source .venv/bin/activate`.
 - Si PowerShell bloquea la activación, usar el terminal **Command Prompt (cmd)**.
