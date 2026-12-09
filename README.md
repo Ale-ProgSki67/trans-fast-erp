@@ -10,10 +10,10 @@
 
 <br/>
 
-![ERP](https://img.shields.io/badge/Tipo-Sistema_ERP-2EE6D6?style=for-the-badge&labelColor=0B1E2D)
-![Django](https://img.shields.io/badge/Prototipo-Django-2EE6D6?style=for-the-badge&logo=django&logoColor=white&labelColor=0B1E2D)
-![BD](https://img.shields.io/badge/Base_de_Datos-MongoDB-2EE6D6?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=0B1E2D)
-![PUCE](https://img.shields.io/badge/PUCE-Ingeniería_en_Sistemas-2EE6D6?style=for-the-badge&labelColor=0B1E2D)
+[![ERP](https://img.shields.io/badge/Tipo-Sistema_ERP-2EE6D6?style=for-the-badge&labelColor=0B1E2D)](#-12-justificación-de-por-qué-es-un-erp)
+[![Django](https://img.shields.io/badge/Prototipo-Django-2EE6D6?style=for-the-badge&logo=django&logoColor=white&labelColor=0B1E2D)](https://www.djangoproject.com/)
+[![BD](https://img.shields.io/badge/Base_de_Datos-MongoDB-2EE6D6?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=0B1E2D)](https://www.mongodb.com/)
+[![PUCE](https://img.shields.io/badge/PUCE-Ingeniería_en_Sistemas-2EE6D6?style=for-the-badge&labelColor=0B1E2D)](https://www.puce.edu.ec/)
 
 <br/>
 
@@ -33,7 +33,7 @@
 | 1.2 | [🧩 Justificación de por qué es un ERP](#-12-justificación-de-por-qué-es-un-erp) |
 | 1.3 | [🔗 Trazabilidad de un dato: TPS → MIS → DSS](#-13-trazabilidad-de-un-dato-tps--mis--dss) |
 | 1.4 | [📊 Efectos demostrados en el prototipo y medición de impacto real](#-14-efectos-demostrados-en-el-prototipo-y-medición-de-impacto-real) |
-| — | [👨‍💻 Equipo de desarrollo](#-equipo-de-desarrollo) |
+| — | [🤝 Equipo de desarrollo](#-equipo-de-desarrollo) |
 | 2 | [🧬 Modelado de procesos (BPMN) y modelo de datos (3FN)](#2-modelado-de-procesos-bpmn-y-modelo-de-datos-3fn) |
 | 3 | [📦 Manual de instalación y uso](#-3-manual-de-instalación-y-uso) |
 | 4 | [🧪 Pruebas: caso válido y excepción](#-4-pruebas-caso-válido-y-excepción) |
@@ -106,7 +106,7 @@ flowchart LR
 
 ## 🔗 1.3. Trazabilidad de un dato: TPS → MIS → DSS
 
-Seguimos el dato **`estado_operativo`** de una Unidad de Transporte (por ejemplo, **`BUS-104`**) y su **`id_orden`** de mantenimiento:
+Seguimos el dato **`estado_operativo`** de una Unidad de Transporte (por ejemplo, **`Disco 104`**, placa `PBA-1044`) y su **`id_orden`** de mantenimiento:
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#0B1E2D','primaryTextColor':'#FFFFFF','primaryBorderColor':'#2EE6D6','lineColor':'#2EE6D6','fontFamily':'Segoe UI'}}}%%
@@ -123,10 +123,10 @@ flowchart LR
 
 <br/>
 
-El mecánico registra en el módulo de *Mantenimiento* una orden correctiva (**`ORD-001`**) para la unidad **`BUS-104`**. El TPS cambia automáticamente el estado de `BUS-104` a **`EN_TALLER`** y guarda la referencia de la orden que originó el bloqueo.
+El mecánico registra en el módulo de *Mantenimiento* una orden correctiva (**`ORD-001`**) para la unidad **`Disco 104`**. El TPS cambia automáticamente el estado de `Disco 104` a **`EN_TALLER`** y guarda la referencia de la orden que originó el bloqueo.
 
 > [!CAUTION]
-> Si en *Operaciones* se intenta despachar `BUS-104`, el sistema dispara una **excepción** y bloquea la transacción.
+> Si en *Operaciones* se intenta despachar `Disco 104`, el sistema dispara una **excepción** y bloquea la transacción.
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#0B1E2D','primaryTextColor':'#FFFFFF','primaryBorderColor':'#2EE6D6','lineColor':'#2EE6D6'}}}%%
@@ -194,16 +194,16 @@ sequenceDiagram
 
 ### 📏 Medición de impacto en la empresa real
 
-Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían durante **3 meses**:
+Para evaluar el impacto tras implantar el ERP en *Trans Fast.Inc*, se medirían durante **3 meses** estas dos métricas, comparándolas contra los **3 meses previos** a la implantación (línea base):
 
-| Métrica | Descripción |
-|:--|:--|
-| 🚨 **Índice de incidentes mecánicos en ruta** | Fallas en vía antes vs. después del bloqueo automático. |
-| ⏱️ **Intervalo promedio de paso entre buses** | Registrado mediante marcas de tiempo de despacho en terminal. |
+| Métrica | Fórmula | Línea base | Meta propuesta |
+|:--|:--|:--|:--|
+| 🚨 **Índice de incidentes mecánicos en ruta** | Fallas en vía ÷ Total de despachos del mes × 100 | Promedio mensual de los 3 meses previos, tomado de los reportes manuales del taller | Reducir el índice en al menos 30 % respecto a la línea base |
+| ⏱️ **Intervalo promedio de paso entre buses** | Promedio de minutos entre dos salidas consecutivas de la misma ruta (marcas de tiempo de despacho) | Promedio de los 3 meses previos, registrado en terminal | Que el intervalo real no supere en más de 10 % la frecuencia programada de cada ruta |
 
 ---
 
-## 👨‍💻 Equipo de desarrollo
+## 🤝 Equipo de desarrollo
 
 <div align="center">
 
@@ -270,7 +270,7 @@ python manage.py runserver
 | Operaciones y Despacho (TPS) | `/operaciones/` | Registra despachos, rutas y conductores con licencia; valida y rechaza |
 | Panel Gerencial (MIS) | `/gerencial/` | Dos indicadores con fórmula, período y pregunta de gestión |
 | Simulador DSS | `/gerencial/simulador/` | Compara dos alternativas para la hora pico y permite variar supuestos |
-| Administrador de Django | `/admin/` | Requiere `python manage.py createsuperuser` |
+| Administrador de Django | `/admin/` | Usuarios y permisos de Django; requiere `python manage.py createsuperuser` |
 
 ### 3.4. Datos de prueba (`python manage.py cargar_datos_prueba`)
 
